@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopNova – Buy Quality Gear | Michael Onyemazu</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f9fafb; color: #1e1e1e; }
+    header { background: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; }
+    .logo { font-size: 1.5rem; font-weight: 700; color: #111827; }
+    nav { display: flex; align-items: center; gap: 2rem; }
+    .cart-icon { position: relative; cursor: pointer; font-size: 1.5rem; }
+    .cart-badge { position: absolute; top: -8px; right: -12px; background: #ef4444; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: bold; }
+    main { max-width: 1200px; margin: 2rem auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; padding: 0 2rem; }
+    .gallery { display: flex; flex-direction: column; gap: 1rem; }
+    .main-image { width: 100%; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); max-height: 500px; object-fit: cover; transition: opacity 0.3s; background: #e5e7eb; }
+    .thumbnails { display: flex; gap: 0.5rem; }
+    .thumbnails img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: border 0.2s; background: #e5e7eb; }
+    .thumbnails img.active { border-color: #111827; }
+    .product-info { display: flex; flex-direction: column; gap: 1.5rem; }
+    .product-title { font-size: 2rem; font-weight: 700; }
+    .price { font-size: 1.5rem; }
+    .original-price { text-decoration: line-through; color: #9ca3af; margin-right: 0.5rem; }
+    .discount-price { color: #ef4444; font-weight: 700; }
+    .description { color: #4b5563; line-height: 1.6; }
+    .selectors { display: flex; flex-direction: column; gap: 1rem; }
+    .size-selector, .color-selector { display: flex; gap: 0.5rem; align-items: center; }
+    .size-btn { padding: 0.5rem 1rem; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; background: white; transition: background 0.2s; }
+    .size-btn.selected { background: #111827; color: white; border-color: #111827; }
+    .color-circle { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border 0.2s; }
+    .color-circle.selected { border-color: #111827; }
+    .quantity-selector { display: flex; align-items: center; gap: 0.5rem; }
+    .qty-btn { width: 36px; height: 36px; font-size: 1.2rem; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; }
+    .qty-input { width: 60px; text-align: center; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem; }
+    .add-to-cart-btn { background: #111827; color: white; padding: 0.75rem 2rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: background 0.2s; }
+    .add-to-cart-btn:hover { background: #374151; }
+    .mini-cart { position: fixed; top: 70px; right: 2rem; width: 350px; background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: 1.5rem; display: none; z-index: 10; max-height: 80vh; overflow-y: auto; }
+    .mini-cart.open { display: block; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #f3f4f6; }
+    .cart-item-details { flex: 1; }
+    .remove-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-weight: 600; }
+    .cart-summary { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; }
+    .cart-summary p { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+    .cart-summary .total { font-weight: 700; font-size: 1.1rem; }
+    footer { text-align: center; padding: 2rem; background: white; border-top: 1px solid #e5e7eb; margin-top: 3rem; }
+    footer a { color: #111827; margin: 0 1rem; text-decoration: none; }
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      .mini-cart { width: 90%; right: 5%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">SHOPNOVA</div>
+    <nav>
+      <a href="https://michael-onyemazu.netlify.app">Portfolio</a>
+      <div class="cart-icon" id="cart-toggle">🛒<span class="cart-badge" id="cart-count">0</span></div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="gallery">
+      <!-- Main image with fallback -->
+      <img id="main-img" src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop&auto=format" 
+           alt="Product" class="main-image"
+           onerror="this.src='https://via.placeholder.com/600x600/cccccc/333333?text=Product+Image';">
+      <div class="thumbnails" id="thumbnails">
+        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=80&h=80&fit=crop&auto=format" 
+             data-product="0" class="active" alt="Backpack"
+             onerror="this.src='https://via.placeholder.com/80x80/cccccc/333333?text=Backpack';">
+        <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=80&h=80&fit=crop&auto=format" 
+             data-product="1" alt="Shirt"
+             onerror="this.src='https://via.placeholder.com/80x80/cccccc/333333?text=Shirt';">
+        <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=80&h=80&fit=crop&auto=format" 
+             data-product="2" alt="Bracelet"
+             onerror="this.src='https://via.placeholder.com/80x80/cccccc/333333?text=Bracelet';">
+        <img src="https://images.unsplash.com/photo-1531492746076-161ca9bcad58?w=80&h=80&fit=crop&auto=format" 
+             data-product="3" alt="Hard Drive"
+             onerror="this.src='https://via.placeholder.com/80x80/cccccc/333333?text=Hard+Drive';">
+      </div>
+    </div>
+
+    <div class="product-info">
+      <h1 class="product-title" id="product-title">Fjallraven Backpack</h1>
+      <div class="price">
+        <span class="original-price" id="original-price">$109.95</span>
+        <span class="discount-price" id="discount-price">$76.97</span>
+      </div>
+      <p class="description" id="product-desc">Your perfect pack for everyday use and outdoor adventures. Durable, water-resistant, and fits a 15" laptop.</p>
+
+      <div class="selectors">
+        <div class="size-selector">
+          <span>Size:</span>
+          <button class="size-btn" data-size="S">S</button>
+          <button class="size-btn selected" data-size="M">M</button>
+          <button class="size-btn" data-size="L">L</button>
+          <button class="size-btn" data-size="XL">XL</button>
+        </div>
+        <div class="color-selector">
+          <span>Color:</span>
+          <div class="color-circle selected" data-color="Olive" style="background: #556B2F;"></div>
+          <div class="color-circle" data-color="Navy" style="background: #1e3a5f;"></div>
+          <div class="color-circle" data-color="Black" style="background: #1e1e1e;"></div>
+        </div>
+      </div>
+
+      <div class="quantity-selector">
+        <span>Quantity:</span>
+        <button class="qty-btn" id="decrement">-</button>
+        <input type="number" id="quantity" value="1" min="1" class="qty-input">
+        <button class="qty-btn" id="increment">+</button>
+      </div>
+
+      <button class="add-to-cart-btn" id="add-to-cart">Add to Cart</button>
+    </div>
+  </main>
+
+  <div class="mini-cart" id="mini-cart">
+    <h3>Your Cart</h3>
+    <div id="cart-items"></div>
+    <div class="cart-summary" id="cart-summary"></div>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Michael Onyemazu | <a href="https://github.com/MchaelRayDev">GitHub</a> | <a href="https://michael-onyemazu.netlify.app">Portfolio</a></p>
+  </footer>
+
+  <script>
+    (function() {
+      // Product data – static Unsplash images with fallback
+      const products = [
+        {
+          id: 0,
+          title: 'Fjallraven Backpack',
+          desc: 'Your perfect pack for everyday use and outdoor adventures. Durable, water-resistant, and fits a 15" laptop.',
+          originalPrice: 109.95,
+          discountPrice: 76.97,
+          image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&h=600&fit=crop&auto=format',
+          thumbnail: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=80&h=80&fit=crop&auto=format',
+          fallback: 'https://via.placeholder.com/600x600/cccccc/333333?text=Backpack'
+        },
+        {
+          id: 1,
+          title: 'Mens Casual Slim Fit Shirt',
+          desc: 'Slim-fitting style, contrast raglan long sleeve, three-button henley placket. Lightweight & comfortable.',
+          originalPrice: 22.30,
+          discountPrice: 15.61,
+          image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&h=600&fit=crop&auto=format',
+          thumbnail: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=80&h=80&fit=crop&auto=format',
+          fallback: 'https://via.placeholder.com/600x600/cccccc/333333?text=Shirt'
+        },
+        {
+          id: 2,
+          title: 'John Hardy Gold Dragon Bracelet',
+          desc: 'Sterling silver with an intricate dragon design. A statement piece that combines elegance and edge.',
+          originalPrice: 695.00,
+          discountPrice: 486.50,
+          image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=600&h=600&fit=crop&auto=format',
+          thumbnail: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=80&h=80&fit=crop&auto=format',
+          fallback: 'https://via.placeholder.com/600x600/cccccc/333333?text=Bracelet'
+        },
+        {
+          id: 3,
+          title: 'WD 2TB External Hard Drive',
+          desc: 'Fast, reliable portable storage with USB 3.0. Compatible with PC and Mac. Back up your life.',
+          originalPrice: 64.00,
+          discountPrice: 44.80,
+          image: 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?w=600&h=600&fit=crop&auto=format',
+          thumbnail: 'https://images.unsplash.com/photo-1531492746076-161ca9bcad58?w=80&h=80&fit=crop&auto=format',
+          fallback: 'https://via.placeholder.com/600x600/cccccc/333333?text=Hard+Drive'
+        }
+      ];
+
+      let currentProduct = products[0];
+      let cart = [];
+
+      const mainImg = document.getElementById('main-img');
+      const thumbnails = document.querySelectorAll('#thumbnails img');
+      const productTitle = document.getElementById('product-title');
+      const originalPriceEl = document.getElementById('original-price');
+      const discountPriceEl = document.getElementById('discount-price');
+      const productDesc = document.getElementById('product-desc');
+      const sizeBtns = document.querySelectorAll('.size-btn');
+      const colorCircles = document.querySelectorAll('.color-circle');
+      const qtyInput = document.getElementById('quantity');
+      const decBtn = document.getElementById('decrement');
+      const incBtn = document.getElementById('increment');
+      const addToCartBtn = document.getElementById('add-to-cart');
+      const cartToggle = document.getElementById('cart-toggle');
+      const miniCart = document.getElementById('mini-cart');
+      const cartItemsDiv = document.getElementById('cart-items');
+      const cartCountSpan = document.getElementById('cart-count');
+      const cartSummaryDiv = document.getElementById('cart-summary');
+
+      let selectedSize = 'M';
+      let selectedColor = 'Olive';
+
+      function updateProductDisplay(product) {
+        currentProduct = product;
+        mainImg.src = product.image;
+        productTitle.textContent = product.title;
+        originalPriceEl.textContent = '$' + product.originalPrice.toFixed(2);
+        discountPriceEl.textContent = '$' + product.discountPrice.toFixed(2);
+        productDesc.textContent = product.desc;
+      }
+
+      // Apply fallback to main image if the new product image also fails
+      mainImg.addEventListener('error', function() {
+        this.src = currentProduct.fallback;
+      });
+
+      thumbnails.forEach(thumb => {
+        thumb.addEventListener('error', function() {
+          // Replace with a simple placeholder if thumbnail fails
+          this.src = 'https://via.placeholder.com/80x80/cccccc/333333?text=' + this.alt;
+        });
+        thumb.addEventListener('click', () => {
+          const prodId = parseInt(thumb.dataset.product);
+          const product = products.find(p => p.id === prodId);
+          if (product) {
+            updateProductDisplay(product);
+            thumbnails.forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+          }
+        });
+      });
+
+      sizeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sizeBtns.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          selectedSize = btn.dataset.size;
+        });
+      });
+
+      colorCircles.forEach(circle => {
+        circle.addEventListener('click', () => {
+          colorCircles.forEach(c => c.classList.remove('selected'));
+          circle.classList.add('selected');
+          selectedColor = circle.dataset.color;
+        });
+      });
+
+      decBtn.addEventListener('click', () => {
+        let val = parseInt(qtyInput.value) - 1;
+        if (val >= 1) qtyInput.value = val;
+      });
+      incBtn.addEventListener('click', () => {
+        qtyInput.value = parseInt(qtyInput.value) + 1;
+      });
+
+      function updateCartUI() {
+        cartItemsDiv.innerHTML = '';
+        let totalItems = 0;
+        let subtotal = 0;
+        cart.forEach((item, index) => {
+          totalItems += item.qty;
+          subtotal += item.qty * item.price;
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <div class="cart-item-details">
+              <strong>${item.name}</strong><br>
+              ${item.size} / ${item.color} &times; ${item.qty}
+            </div>
+            <div>$${(item.qty * item.price).toFixed(2)} <button class="remove-btn" data-index="${index}">Remove</button></div>
+          `;
+          cartItemsDiv.appendChild(div);
+        });
+
+        cartCountSpan.textContent = totalItems;
+        const discount = subtotal * 0.3;
+        const total = subtotal - discount;
+        cartSummaryDiv.innerHTML = `
+          <p><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></p>
+          <p><span>Discount (30%)</span><span>-$${discount.toFixed(2)}</span></p>
+          <p class="total"><span>Total</span><span>$${total.toFixed(2)}</span></p>
+        `;
+
+        document.querySelectorAll('.remove-btn').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const idx = parseInt(this.dataset.index);
+            cart.splice(idx, 1);
+            updateCartUI();
+          });
+        });
+      }
+
+      addToCartBtn.addEventListener('click', () => {
+        const qty = parseInt(qtyInput.value);
+        if (isNaN(qty) || qty < 1) return;
+        const item = {
+          name: currentProduct.title,
+          size: selectedSize,
+          color: selectedColor,
+          qty: qty,
+          price: currentProduct.discountPrice
+        };
+        cart.push(item);
+        updateCartUI();
+        qtyInput.value = 1;
+        addToCartBtn.textContent = 'Added!';
+        setTimeout(() => { addToCartBtn.textContent = 'Add to Cart'; }, 1000);
+      });
+
+      cartToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        miniCart.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!miniCart.contains(e.target) && e.target !== cartToggle) {
+          miniCart.classList.remove('open');
+        }
+      });
+
+      updateCartUI();
+    })();
+  </script>
+</body>
+</html>
